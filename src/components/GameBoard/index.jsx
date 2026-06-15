@@ -7,26 +7,40 @@ import loadVideo from '../../utilities/camera'
 import staticStore from '../../context/staticStore'
 import { isInFrame } from '../../utilities/snake'
 
+// Maps pose class names from the model to the numeric direction codes used by actions
+const CLASS_TO_KEY = {
+	top: 0,
+	right: 1,
+	bottom: 2,
+	left: 3,
+}
+
 function GameBoard () {
 	const { actions } = useContext(StoreContext)
 
-	const tm = window.tm
+	const tmPose = window.tmPose
 	const [userWebCam, setUserWebCam] = useState(null)
 	const [model, setModel] = useState(null)
 
 	async function loadModel() {
-		const loadedModel = await tm.mobilenet.load(staticStore.model.checkPoint)
+		const modelURL = staticStore.model.url + 'model.json'
+		const metadataURL = staticStore.model.url + 'metadata.json'
+		const loadedModel = await tmPose.load(modelURL, metadataURL)
 		setModel(loadedModel)
 	}
 
-	async function predictVideo(image) {
+	async function predictVideo(video) {
 		if (model) {
-			const prediction = await model.predict(image, 4)
-			const predictType = prediction[0].className
+			const { posenetOutput } = await model.estimatePose(video)
+			const predictions = await model.predict(posenetOutput)
+
+			// Pick the class with the highest probability
+			const top = predictions.reduce((max, p) => p.probability > max.probability ? p : max, predictions[0])
+			const predictType = CLASS_TO_KEY[top.className]
 
 			if (isInFrame) actions.updateSnakePosition({ predictType })
 
-			predictVideo(userWebCam)
+			predictVideo(video)
 		}
 	}
 

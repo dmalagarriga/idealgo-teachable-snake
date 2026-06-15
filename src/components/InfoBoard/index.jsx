@@ -16,9 +16,9 @@ function InfoBoard () {
 				</div>
 				<div className="btm">
 					<p className="steps">
-						<span className="step">white paper with black arrow</span>
-						<span className="step">hold the paper in front of computer camera</span>
-						<span className="step">rotate the paper to control the snake</span>
+						<span className="step">allow camera access when prompted</span>
+						<span className="step">stand in front of your camera so your body is visible</span>
+						<span className="step">use body poses — top / bottom / left / right — to control the snake</span>
 					</p>
 				</div>
 			</div>
